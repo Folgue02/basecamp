@@ -1,6 +1,7 @@
 package dev.folgue.basecamp.board;
 
 import dev.folgue.basecamp.Data;
+import dev.folgue.basecamp.session.When;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -31,6 +32,8 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
  */
 public class Sidebar {
 	private static final String OBJECTIVE = "basecamp_board";
+	/** Score holder for the session countdown line; not a valid player name, so it can't clash. */
+	private static final String SESSION_LINE = "#basecamp_session";
 	private static final Scoreboard DETACHED = new Scoreboard();
 
 	private record Line(int value, Component display, FixedFormat number) {
@@ -136,6 +139,12 @@ public class Sidebar {
 
 		int max = Math.max(1, Math.min(15, prefs.lines));
 		Map<String, Line> lines = cache.computeIfAbsent(board.id() + "/" + max, k -> this.buildLines(board, max));
+		String countdown = When.sidebarLine(p);
+		if (countdown != null) {
+			lines = new LinkedHashMap<>(lines);
+			// Score 0 puts it below every player line
+			lines.put(SESSION_LINE, new Line(0, Component.literal(countdown).withStyle(ChatFormatting.YELLOW), new FixedFormat(Component.empty())));
+		}
 
 		if (view == null) {
 			view = new View();

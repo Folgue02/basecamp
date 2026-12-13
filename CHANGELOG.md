@@ -3,6 +3,24 @@
 All notable changes to Basecamp are listed here. Versions follow [semantic versioning](https://semver.org/);
 release files are named `basecamp-<version>+<minecraft version>.jar`.
 
+## [0.3.0] - 2026-12-13
+
+### Added
+- **Next session planner** (`/when sat 18:00 nether fortress`): plan the next session, say if you're in or not,
+  and see a countdown in the sidebar on session day. Understands `tomorrow 21:00`, `in 2h`, `20/12 18:00`, `6pm`.
+  Times use each player's own time zone (`/settings timezone`, default Europe/Madrid).
+- **Arrival notices** on session day ("Brody is here · session starts in 10 min").
+- **Session recap**: each play session is summarised when everyone logs off (time played, ore points, diamonds,
+  advancements, mobs, deaths, firsts, records, to-dos finished). Shown in the join box and with `/when recap`.
+- **Firsts** (`/firsts`): the first player to enter the Nether, find a stronghold, kill the dragon and more gets
+  an announcement. Firsts from before Basecamp are filled in from the advancement dates.
+- **Personal records** (`/records`): longest life, longest elytra flight, deepest point, biggest fall survived,
+  most kills in one life and farthest from 0, 0. Each is also a sidebar board; breaking a server record is announced.
+- **Death quips**: a line under each death message with a quip, how long that life lasted and how it ranks.
+- **`/find <item>`**: finds an item in chests, barrels and shulker boxes (also inside boxes) in loaded chunks
+  around you, with a [Pin] button for each container.
+- New `/settings` switches for all of the above.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

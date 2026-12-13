@@ -24,9 +24,13 @@ Optimized); nothing needs to be installed on their side.
 | `/settings` | Your join message, to-do reminders, notifications, name color and pin. |
 | `/color [color]` | Your name color in chat, the Tab list and above your head. |
 | `/sit` | Sit down where you stand. Shift to get up. |
+| `/when <time> [note]` | Plan the next session (`sat 18:00`, `tomorrow 21:00`, `in 2h`), RSVP, and see last session's recap with `/when recap`. |
+| `/firsts` | Who was first to enter the Nether, kill the dragon and more. |
+| `/records` | Server records: longest life, longest flight, deepest point, biggest fall, kills in one life, farthest from spawn. |
+| `/find <item>` | Find an item in containers near you, with a button to pin the container. |
 
 Boards: XP Gathered, Ore Score, Ancient Debris, Advancements, Mobs Killed, Deaths, Blocks Mined,
-Time Played, Distance Travelled, Villager Trades, Player Kills.
+Time Played, Distance Travelled, Villager Trades, Player Kills, plus the six personal records.
 
 Ore Score points: coal, copper, nether quartz, nether gold 1 · iron, redstone 2 · lapis 3 · gold 4 ·
 emerald 8 · diamond 10 · ancient debris 15.

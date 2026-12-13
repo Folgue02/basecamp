@@ -21,7 +21,8 @@ public final class Ui {
 		WAYPOINT(ChatFormatting.DARK_GREEN, ChatFormatting.GREEN),
 		TODO(ChatFormatting.BLUE, ChatFormatting.WHITE),
 		WELCOME(ChatFormatting.GOLD, ChatFormatting.WHITE),
-		SETTINGS(ChatFormatting.DARK_GRAY, ChatFormatting.WHITE);
+		SETTINGS(ChatFormatting.DARK_GRAY, ChatFormatting.WHITE),
+		SESSION(ChatFormatting.DARK_AQUA, ChatFormatting.YELLOW);
 
 		final ChatFormatting dark;
 		final ChatFormatting light;

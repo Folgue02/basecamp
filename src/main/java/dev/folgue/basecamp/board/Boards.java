@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.folgue.basecamp.Data;
 import dev.folgue.basecamp.Basecamp;
+import dev.folgue.basecamp.fun.Records;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -122,6 +123,11 @@ public final class Boards {
 		}, cm -> cm >= 100_000 ? String.format("%.1f km", cm / 100_000.0) : (cm / 100) + " m");
 		add("trades", "Villager Trades", ChatFormatting.DARK_PURPLE, (s, p) -> custom(s, Stats.TRADED_WITH_VILLAGER));
 		add("pvp", "Player Kills", ChatFormatting.DARK_GRAY, (s, p) -> custom(s, Stats.PLAYER_KILLS));
+		// Personal records measured by Basecamp itself (see /records)
+		for (Records.Kind k : Records.ALL.values()) {
+			String id = k.id();
+			add(id, k.title(), k.color(), (s, p) -> p.records.getOrDefault(id, 0L), k.format());
+		}
 	}
 
 	/** Advancements that show up in the advancements screen (recipe unlocks and other hidden ones don't count). */

@@ -2,11 +2,16 @@ package dev.folgue.basecamp.settings;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.folgue.basecamp.Data;
 import dev.folgue.basecamp.Basecamp;
 import dev.folgue.basecamp.Ui;
 import dev.folgue.basecamp.board.Sidebar;
+import dev.folgue.basecamp.session.When;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
@@ -30,6 +35,8 @@ public final class SettingsCommand {
 		new Toggle("mail", "Mail", "Unread mail when you join", p -> p.joinMail, (p, v) -> p.joinMail = v),
 		new Toggle("todos", "To-dos", "Open tasks when you join", p -> p.joinTodos, (p, v) -> p.joinTodos = v),
 		new Toggle("stats", "Stats", "How many boards you lead", p -> p.joinStats, (p, v) -> p.joinStats = v),
+		new Toggle("session", "Next session", "The next planned session (/when)", p -> p.joinSession, (p, v) -> p.joinSession = v),
+		new Toggle("recap", "Last session", "A summary of the last session", p -> p.joinRecap, (p, v) -> p.joinRecap = v),
 	};
 
 	private static final Toggle[] NOTIFY = {
@@ -37,6 +44,11 @@ public final class SettingsCommand {
 		new Toggle("waypoint", "Waypoint updates", "Chat messages when someone adds or removes a waypoint", p -> p.notifyWaypoint, (p, v) -> p.notifyWaypoint = v),
 		new Toggle("readreceipts", "Read receipts", "A message when someone reads mail you sent", p -> p.readReceipts, (p, v) -> p.readReceipts = v),
 		new Toggle("pinned", "Pinned by others", "A message when another player pins you to their screen", p -> p.notifyPinned, (p, v) -> p.notifyPinned = v),
+		new Toggle("firsts", "Firsts", "When someone is the first on the server to do something (/firsts)", p -> p.notifyFirsts, (p, v) -> p.notifyFirsts = v),
+		new Toggle("records", "Records", "When someone breaks a server record (/records)", p -> p.notifyRecords, (p, v) -> p.notifyRecords = v),
+		new Toggle("deaths", "Death quips", "The extra line under death messages: a quip and how long they lived", p -> p.notifyDeaths, (p, v) -> p.notifyDeaths = v),
+		new Toggle("session", "Session updates", "When the next session is planned, changed or starts, and who arrives on session day", p -> p.notifySession, (p, v) -> p.notifySession = v),
+		new Toggle("countdown", "Session countdown", "A countdown at the bottom of your sidebar, up to 12 hours before a session", p -> p.sidebarSession, (p, v) -> p.sidebarSession = v),
 	};
 
 	public static void register(CommandDispatcher<CommandSourceStack> d) {
@@ -55,10 +67,17 @@ public final class SettingsCommand {
 				.then(Commands.argument("minutes", IntegerArgumentType.integer(5, 240))
 					.suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"10", "20", "30", "60"}, b))
 					.executes(c -> setReminder(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "minutes")))))
+			.then(Commands.literal("timezone")
+				.then(Commands.argument("zone", StringArgumentType.greedyString())
+					.suggests((c, b) -> SharedSuggestionProvider.suggest(ZoneId.getAvailableZoneIds().stream().sorted().toList(), b))
+					.executes(c -> {
+						ServerPlayer p = c.getSource().getPlayerOrException();
+						return When.setZone(p, StringArgumentType.getString(c, "zone")) == 1 ? panel(p) : 0;
+					})))
 			.then(Commands.literal("preview").executes(c -> {
 				ServerPlayer p = c.getSource().getPlayerOrException();
 				Data.Prefs prefs = prefs(p);
-				if (!prefs.joinMail && !prefs.joinTodos && !prefs.joinStats) {
+				if (!prefs.joinMail && !prefs.joinTodos && !prefs.joinStats && !prefs.joinSession && !prefs.joinRecap) {
 					p.sendSystemMessage(Component.literal("⚙ Your join message is turned off completely.").withStyle(ChatFormatting.GRAY));
 				} else {
 					Welcome.welcome(p, false);
@@ -136,6 +155,13 @@ public final class SettingsCommand {
 			.append(Component.literal("  [Change]").withStyle(s -> s.withColor(ChatFormatting.GOLD)
 				.withClickEvent(new ClickEvent.RunCommand("/board"))
 				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Sidebar options are under /board"))))));
+
+		ZoneId zone = When.zone(p);
+		p.sendSystemMessage(label("Time zone")
+			.append(Component.literal(" " + zone.getId() + " (" + ZonedDateTime.now(zone).format(DateTimeFormatter.ofPattern("HH:mm")) + " now)").withStyle(ChatFormatting.WHITE))
+			.append(Component.literal("  [Change]").withStyle(s -> s.withColor(ChatFormatting.GOLD)
+				.withClickEvent(new ClickEvent.SuggestCommand("/settings timezone "))
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Session times (/when) are typed and shown in this zone"))))));
 
 		String color = prefs.nameColor;
 		ChatFormatting colorFmt = color != null ? ChatFormatting.valueOf(color.toUpperCase()) : ChatFormatting.WHITE;

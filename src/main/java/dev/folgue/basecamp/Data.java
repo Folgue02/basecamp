@@ -28,6 +28,12 @@ public class Data {
 		public int advancements = 0;
 		/** When they were last online (millis), for /stats. */
 		public long lastSeen = 0;
+		/** Personal records (see Records): longest life, longest flight, deepest point, ... */
+		public Map<String, Long> records = new LinkedHashMap<>();
+		/** Length of every life since Basecamp was installed, in ticks, for "their 2nd longest life". */
+		public List<Long> lives = new ArrayList<>();
+		/** Mobs and players killed since the last death. */
+		public long lifeKills = 0;
 		/** Last known value of every board for this player, so offline players still show up. */
 		public Map<String, Long> values = new LinkedHashMap<>();
 	}
@@ -46,6 +52,19 @@ public class Data {
 		public boolean readReceipts = true;
 		/** A message when another player pins you. */
 		public boolean notifyPinned = true;
+		/** Announcements when someone does something first on the server (/firsts). */
+		public boolean notifyFirsts = true;
+		/** Announcements when someone breaks a server record (/records). */
+		public boolean notifyRecords = true;
+		/** The extra line under death messages: a quip and how long they lived. */
+		public boolean notifyDeaths = true;
+		/** Next session planner (/when): what shows where. */
+		public boolean joinSession = true;
+		public boolean joinRecap = true;
+		public boolean notifySession = true;
+		public boolean sidebarSession = true;
+		/** Time zone used to read and show session times, e.g. Europe/Madrid. */
+		public String timezone = "Europe/Madrid";
 		/** Spot shown in the boss bar at the top of the screen, or null. */
 		public Pin pin = null;
 		/** Name color in chat, the Tab list and above your head (e.g. "aqua"), or null for default. */
@@ -109,6 +128,47 @@ public class Data {
 	}
 
 	public List<Task> tasks = new ArrayList<>();
+
+	/** Someone was the first on the server to do something (see Firsts). */
+	public static class First {
+		public String player;
+		public String name;
+		/** Millis; 0 if it happened before Basecamp tracked it and the date is unknown. */
+		public long at;
+	}
+
+	public Map<String, First> firsts = new LinkedHashMap<>();
+
+	/** The next planned play session (/when), or null. */
+	public static class Session {
+		public long at;
+		public String note;
+		public String createdBy;
+		/** Player UUID to true (going) or false (can't). */
+		public Map<String, Boolean> rsvp = new LinkedHashMap<>();
+		public boolean startAnnounced = false;
+	}
+
+	public Session session = null;
+
+	/** Summary of one play session: from the first join until everyone left. */
+	public static class Recap {
+		public long start, end;
+		public List<PlayerRecap> players = new ArrayList<>();
+		public List<String> deaths = new ArrayList<>();
+		/** Firsts and records that happened during the session. */
+		public List<String> highlights = new ArrayList<>();
+		public int todosDone;
+	}
+
+	public static class PlayerRecap {
+		public String name;
+		public long playedMs;
+		public long ores, diamonds, advancements, mobs, deaths, blocks;
+	}
+
+	/** Most recent last; only the last 20 are kept. */
+	public List<Recap> recaps = new ArrayList<>();
 	public long nextTaskId = 1;
 	public Map<String, PlayerInfo> players = new LinkedHashMap<>();
 	/** Personal settings per player UUID. */
@@ -160,6 +220,13 @@ public class Data {
 		if (data.mail == null) data.mail = new ArrayList<>();
 		if (data.waypoints == null) data.waypoints = new ArrayList<>();
 		if (data.tasks == null) data.tasks = new ArrayList<>();
+		if (data.firsts == null) data.firsts = new LinkedHashMap<>();
+		if (data.recaps == null) data.recaps = new ArrayList<>();
+		for (PlayerInfo info : data.players.values()) {
+			if (info.records == null) info.records = new LinkedHashMap<>();
+			if (info.lives == null) info.lives = new ArrayList<>();
+		}
+		for (Prefs p : data.prefs.values()) if (p.timezone == null) p.timezone = "Europe/Madrid";
 		// Finished tasks are kept a week for reference, then cleaned up
 		long weekAgo = System.currentTimeMillis() - 7L * 24 * 3600 * 1000;
 		data.tasks.removeIf(t -> t.done && t.doneAt < weekAgo);

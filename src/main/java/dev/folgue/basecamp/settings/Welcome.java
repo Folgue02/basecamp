@@ -4,6 +4,7 @@ import dev.folgue.basecamp.Data;
 import dev.folgue.basecamp.Basecamp;
 import dev.folgue.basecamp.Ui;
 import dev.folgue.basecamp.board.Boards;
+import dev.folgue.basecamp.session.When;
 import dev.folgue.basecamp.todo.TodoCommand;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -93,6 +94,8 @@ public final class Welcome {
 		if (prefs.joinTodos) body.addAll(todoSection(me, 6, false));
 
 		if (prefs.joinStats) body.add(statsLine(p));
+
+		body.addAll(When.welcomeLines(p, prefs));
 
 		if (body.isEmpty()) return;
 		p.sendSystemMessage(Ui.header(Ui.Theme.WELCOME, "☀", (first ? "Welcome, " : "Welcome back, ") + me));
