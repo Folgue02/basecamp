@@ -3,6 +3,13 @@
 All notable changes to Basecamp are listed here. Versions follow [semantic versioning](https://semver.org/);
 release files are named `basecamp-<version>+<minecraft version>.jar`.
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- **Pin players** (`/pin <player>` or `/pin player <player>`): the bar at the top of your screen follows them
+  live. If they log out it keeps their last position. There's also a **[Pin]** button in `/stats <player>`.
+- **"Pinned by others"** notification in `/settings`: a message when someone pins you (on by default).
+
 ## [0.1.0] - 2026-12-13
 
 First release, for Minecraft 26.3 (Fabric). Everything runs on the server: players don't install anything.
