@@ -44,15 +44,19 @@ public class Data {
 		public boolean notifyTodo = true;
 		public boolean notifyWaypoint = true;
 		public boolean readReceipts = true;
+		/** A message when another player pins you. */
+		public boolean notifyPinned = true;
 		/** Spot shown in the boss bar at the top of the screen, or null. */
 		public Pin pin = null;
 		/** Name color in chat, the Tab list and above your head (e.g. "aqua"), or null for default. */
 		public String nameColor = null;
 	}
 
-	/** A pinned spot: a copy of a waypoint, or coordinates shared with /coords. */
+	/** A pinned spot: a copy of a waypoint, coordinates shared with /coords, or a player. */
 	public static class Pin {
 		public String label;
+		/** UUID of a pinned player, whose position is followed live; null for a fixed spot. */
+		public String player;
 		public String dimension;
 		public int x, y, z;
 	}

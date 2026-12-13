@@ -38,6 +38,27 @@ public final class Pins {
 		return Basecamp.data().prefs(p.getUUID().toString());
 	}
 
+	/** Pins another player: the bar follows them while they're online. */
+	public static void pinPlayer(ServerPlayer p, ServerPlayer target) {
+		Data.Pin pin = new Data.Pin();
+		pin.player = target.getUUID().toString();
+		pin.label = target.getPlainTextName();
+		copyPosition(pin, target);
+		prefs(p).pin = pin;
+		Basecamp.data().dirty = true;
+		update(p);
+		if (prefs(target).notifyPinned) {
+			target.sendSystemMessage(Component.literal("⚑ " + p.getPlainTextName() + " pinned you: they can see where you are.").withStyle(ChatFormatting.GRAY));
+		}
+	}
+
+	private static void copyPosition(Data.Pin pin, ServerPlayer target) {
+		pin.dimension = target.level().dimension().identifier().toString();
+		pin.x = target.getBlockX();
+		pin.y = target.getBlockY();
+		pin.z = target.getBlockZ();
+	}
+
 	public static void pin(ServerPlayer p, String label, String dimension, int x, int y, int z) {
 		Data.Pin pin = new Data.Pin();
 		pin.label = label;
@@ -95,8 +116,19 @@ public final class Pins {
 			bar.shownTo = p;
 			bar.shownIn = dimNow;
 		}
-		// A new pin restarts the progress
-		String key = pin.label + "|" + pin.dimension + "|" + pin.x + "|" + pin.y + "|" + pin.z;
+		// A pinned player: follow them while they're online, otherwise keep where they were last
+		ServerPlayer target = null;
+		if (pin.player != null) {
+			target = p.level().getServer().getPlayerList().getPlayer(UUID.fromString(pin.player));
+			if (target != null) {
+				copyPosition(pin, target);
+				pin.label = target.getPlainTextName();
+			}
+		}
+
+		// A new pin restarts the progress (a moving player keeps the same key)
+		String key = pin.player != null ? "player|" + pin.player
+			: pin.label + "|" + pin.dimension + "|" + pin.x + "|" + pin.y + "|" + pin.z;
 		if (!key.equals(bar.key)) {
 			bar.key = key;
 			bar.startDistance = -1;
@@ -110,8 +142,11 @@ public final class Pins {
 		});
 
 		WaypointCommand.Guide g = WaypointCommand.guide(p, pin.dimension, pin.x, pin.y, pin.z);
-		MutableComponent name = Component.literal("⚑ ").withStyle(ChatFormatting.GOLD)
+		MutableComponent name = Component.literal(pin.player != null ? "☺ " : "⚑ ").withStyle(ChatFormatting.GOLD)
 			.append(Component.literal(pin.label).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
+		if (pin.player != null && target == null) {
+			name.append(Component.literal("  offline, last seen at").withStyle(ChatFormatting.DARK_GRAY));
+		}
 
 		if (!g.reachable()) {
 			name.append(Component.literal("  " + coords + " in the " + WaypointCommand.dimensionName(pin.dimension)).withStyle(ChatFormatting.GRAY));
@@ -123,7 +158,7 @@ public final class Pins {
 		boolean arrived = g.via() == null && g.flat() < 4 && Math.abs(g.dy()) < 6;
 		if (arrived) {
 			name.append(Component.literal("  " + coords).withStyle(ChatFormatting.GRAY))
-				.append(Component.literal("  ✔ You're here").withStyle(ChatFormatting.GREEN));
+				.append(Component.literal(pin.player != null && target != null ? "  ✔ Right next to you" : "  ✔ You're here").withStyle(ChatFormatting.GREEN));
 		} else {
 			name.append(Component.literal("  " + coords).withStyle(ChatFormatting.GRAY));
 			if (g.via() != null) {

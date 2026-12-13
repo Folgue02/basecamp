@@ -62,9 +62,15 @@ public final class StatsCommand {
 		else status = "offline";
 
 		c.getSource().sendSystemMessage(Ui.header(Ui.Theme.STATS, "★", info.name));
-		c.getSource().sendSystemMessage(Component.literal(online != null ? "● " : "○ ").withStyle(online != null ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY)
+		MutableComponent statusLine = Component.literal(online != null ? "● " : "○ ").withStyle(online != null ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY)
 			.append(Component.literal(status.substring(0, 1).toUpperCase() + status.substring(1))
-				.withStyle(online != null ? ChatFormatting.GREEN : ChatFormatting.GRAY)));
+				.withStyle(online != null ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+		if (online != null && online != c.getSource().getPlayer()) {
+			statusLine.append(Component.literal("  [Pin]").withStyle(s -> s.withColor(ChatFormatting.GOLD)
+				.withClickEvent(new ClickEvent.RunCommand("/pin player " + info.name))
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Follow " + info.name + " in a bar at the top of your screen")))));
+		}
+		c.getSource().sendSystemMessage(statusLine);
 
 		int players = (int) data.players.values().stream().filter(p -> p.name != null && !p.name.isEmpty()).count();
 		ServerStatsCounter stats = online != null ? online.getStats() : loadStats(server, uuid);

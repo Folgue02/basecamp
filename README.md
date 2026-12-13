@@ -18,7 +18,7 @@ Optimized); nothing needs to be installed on their side.
 | `/stats [player]` | All of a player's numbers and their rank on each board. |
 | `/mail send <player> <message>` | Mail that waits until they read it, even if they're offline. `/mail read`, `inbox`, `sent`, `clear`. |
 | `/waypoint add <name> [x y z]` | Shared waypoints, listed by dimension (`/waypoint list`, also `/wp`). |
-| `/pin <waypoint>` / `/unpin` | Keep a waypoint in a bar at the top of your screen with distance and direction. |
+| `/pin <waypoint or player>` / `/unpin` | Keep a waypoint, or a player you follow live, in a bar at the top of your screen with distance and direction. |
 | `/coords [note]` | Share where you are, with buttons to save it as a waypoint or pin it. |
 | `/todo add <tag> <task>` | Shared to-do list grouped by tags like `building` or `dragon`. `/todo` to see it. |
 | `/settings` | Your join message, to-do reminders, notifications, name color and pin. |

@@ -36,6 +36,7 @@ public final class SettingsCommand {
 		new Toggle("todo", "To-do updates", "Chat messages when someone adds, finishes or claims a task", p -> p.notifyTodo, (p, v) -> p.notifyTodo = v),
 		new Toggle("waypoint", "Waypoint updates", "Chat messages when someone adds or removes a waypoint", p -> p.notifyWaypoint, (p, v) -> p.notifyWaypoint = v),
 		new Toggle("readreceipts", "Read receipts", "A message when someone reads mail you sent", p -> p.readReceipts, (p, v) -> p.readReceipts = v),
+		new Toggle("pinned", "Pinned by others", "A message when another player pins you to their screen", p -> p.notifyPinned, (p, v) -> p.notifyPinned = v),
 	};
 
 	public static void register(CommandDispatcher<CommandSourceStack> d) {
@@ -150,7 +151,7 @@ public final class SettingsCommand {
 				.append(Component.literal("  [Pick a waypoint]").withStyle(s -> s.withColor(ChatFormatting.GOLD)
 					.withClickEvent(new ClickEvent.RunCommand("/waypoint list"))));
 		} else {
-			pinLine.append(Component.literal(" " + pin.label).withStyle(ChatFormatting.WHITE))
+			pinLine.append(Component.literal(" " + (pin.player != null ? "☺ " : "") + pin.label).withStyle(ChatFormatting.WHITE))
 				.append(Component.literal("  [Unpin]").withStyle(s -> s.withColor(ChatFormatting.RED)
 					.withClickEvent(new ClickEvent.RunCommand("/unpin"))));
 		}

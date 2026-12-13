@@ -1,5 +1,6 @@
 package dev.folgue.basecamp.waypoint;
 
+import net.minecraft.commands.arguments.EntityArgument;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -40,6 +41,16 @@ public final class WaypointCommand {
 	private static final SuggestionProvider<CommandSourceStack> NAMES = (c, b) ->
 		SharedSuggestionProvider.suggest(Basecamp.data().waypoints.stream().map(w -> w.name).toList(), b);
 
+	/** Waypoints first, then the other online players. */
+	private static final SuggestionProvider<CommandSourceStack> PIN_NAMES = (c, b) -> {
+		List<String> names = new ArrayList<>();
+		for (Data.Waypoint w : Basecamp.data().waypoints) names.add(w.name);
+		for (ServerPlayer other : c.getSource().getServer().getPlayerList().getPlayers()) {
+			if (other != c.getSource().getPlayer()) names.add(other.getPlainTextName());
+		}
+		return SharedSuggestionProvider.suggest(names, b);
+	};
+
 	/** Who is following which waypoint right now (not saved). */
 	private static final Map<UUID, String> following = new HashMap<>();
 
@@ -70,6 +81,8 @@ public final class WaypointCommand {
 				.executes(WaypointCommand::showPin)
 				.then(Commands.argument("name", StringArgumentType.word()).suggests(NAMES).executes(WaypointCommand::pin)))
 			.then(Commands.literal("unpin").executes(WaypointCommand::unpin))
+			.then(Commands.literal("pinplayer")
+				.then(Commands.argument("player", EntityArgument.player()).executes(WaypointCommand::pinPlayer)))
 			// Used by the [Pin] button of /coords: pins coordinates that aren't a saved waypoint
 			.then(Commands.literal("pinpos")
 				.then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -81,7 +94,10 @@ public final class WaypointCommand {
 				.then(Commands.argument("name", StringArgumentType.word()).suggests(NAMES).executes(WaypointCommand::remove))));
 		d.register(Commands.literal("waypoints").executes(c -> list(c, null)).redirect(root));
 		d.register(Commands.literal("pin").executes(WaypointCommand::showPin)
-			.then(Commands.argument("name", StringArgumentType.word()).suggests(NAMES).executes(WaypointCommand::pin)));
+			.then(Commands.literal("player")
+				.then(Commands.argument("player", EntityArgument.player()).executes(WaypointCommand::pinPlayer)))
+			// /pin <name> takes a waypoint, or an online player's name if there's no waypoint with it
+			.then(Commands.argument("name", StringArgumentType.word()).suggests(PIN_NAMES).executes(WaypointCommand::pin)));
 		d.register(Commands.literal("unpin").executes(WaypointCommand::unpin));
 		d.register(Commands.literal("wp").executes(c -> list(c, null)).redirect(root));
 	}
@@ -126,7 +142,7 @@ public final class WaypointCommand {
 		s.sendSystemMessage(line("/waypoint list [overworld|nether|end]", "All waypoints by dimension", "/waypoint list"));
 		s.sendSystemMessage(line("/waypoint go <name>", "Compass to it on your screen", "/waypoint go "));
 		s.sendSystemMessage(line("/waypoint stop", "Hide the compass", "/waypoint stop"));
-		s.sendSystemMessage(line("/pin <name>", "Keep a waypoint at the top of your screen", "/pin "));
+		s.sendSystemMessage(line("/pin <name>", "Keep a waypoint or player at the top of your screen", "/pin "));
 		s.sendSystemMessage(line("/unpin", "Remove it from your screen", "/unpin"));
 		s.sendSystemMessage(line("/waypoint remove <name>", "Delete a waypoint", "/waypoint remove "));
 		s.sendSystemMessage(line("/coords [note]", "Share where you are in chat", "/coords"));
@@ -270,14 +286,33 @@ public final class WaypointCommand {
 
 	private static int pin(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer p = c.getSource().getPlayerOrException();
-		Data.Waypoint w = find(StringArgumentType.getString(c, "name"));
+		String wanted = StringArgumentType.getString(c, "name");
+		Data.Waypoint w = find(wanted);
 		if (w == null) {
-			c.getSource().sendFailure(Component.literal("No waypoint called \"" + StringArgumentType.getString(c, "name") + "\". See /waypoint list"));
+			ServerPlayer target = c.getSource().getServer().getPlayerList().getPlayerByName(wanted);
+			if (target != null) return pinPlayer(c, p, target);
+			c.getSource().sendFailure(Component.literal("No waypoint or online player called \"" + wanted + "\". See /waypoint list"));
 			return 0;
 		}
 		Pins.pin(p, w.name, w.dimension, w.x, w.y, w.z);
 		p.sendSystemMessage(Component.literal("⚑ Pinned ").withStyle(ChatFormatting.GRAY).append(entryName(w))
 			.append(Component.literal(" to the top of your screen. ").withStyle(ChatFormatting.GRAY))
+			.append(Component.literal("[Unpin]").withStyle(s -> s.withColor(ChatFormatting.RED)
+				.withClickEvent(new ClickEvent.RunCommand("/unpin")))));
+		return 1;
+	}
+
+	private static int pinPlayer(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		return pinPlayer(c, c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player"));
+	}
+
+	private static int pinPlayer(CommandContext<CommandSourceStack> c, ServerPlayer p, ServerPlayer target) {
+		if (target == p) {
+			c.getSource().sendFailure(Component.literal("You can't pin yourself."));
+			return 0;
+		}
+		Pins.pinPlayer(p, target);
+		p.sendSystemMessage(Component.literal("☺ Pinned " + target.getPlainTextName() + ": the bar at the top follows them. ").withStyle(ChatFormatting.GRAY)
 			.append(Component.literal("[Unpin]").withStyle(s -> s.withColor(ChatFormatting.RED)
 				.withClickEvent(new ClickEvent.RunCommand("/unpin")))));
 		return 1;
@@ -306,10 +341,10 @@ public final class WaypointCommand {
 		ServerPlayer p = c.getSource().getPlayerOrException();
 		Data.Pin pin = Basecamp.data().prefs(p.getUUID().toString()).pin;
 		if (pin == null) {
-			p.sendSystemMessage(Component.literal("⚑ Nothing pinned. Use /pin <waypoint>, or the [Pin] buttons in /waypoint list and /coords.")
+			p.sendSystemMessage(Component.literal("⚑ Nothing pinned. Use /pin <waypoint or player>, or the [Pin] buttons in /waypoint list, /coords and /stats.")
 				.withStyle(ChatFormatting.GRAY));
 		} else {
-			p.sendSystemMessage(Component.literal("⚑ Pinned: " + pin.label + " (" + pin.x + ", " + pin.y + ", " + pin.z + " in the "
+			p.sendSystemMessage(Component.literal("⚑ Pinned: " + (pin.player != null ? "player " : "") + pin.label + " (" + pin.x + ", " + pin.y + ", " + pin.z + " in the "
 				+ dimensionName(pin.dimension) + ") ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal("[Unpin]").withStyle(s -> s.withColor(ChatFormatting.RED)
 					.withClickEvent(new ClickEvent.RunCommand("/unpin")))));
