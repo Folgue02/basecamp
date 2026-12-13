@@ -23,8 +23,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 /**
- * Personal records that vanilla doesn't track, measured while you play. Each one is also a
- * sidebar board. Breaking a server record is announced (each player can mute that).
+ * Personal records that vanilla doesn't track, measured while you play, listed by /records.
+ * Breaking a server record is announced (each player can mute that).
  */
 public final class Records {
 	/**

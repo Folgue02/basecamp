@@ -8,9 +8,7 @@ import dev.folgue.basecamp.Ui;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -35,9 +33,7 @@ public final class RecordsCommand {
 					best = info;
 				}
 			}
-			MutableComponent row = Component.literal(k.title()).withStyle(s -> s.withColor(k.color())
-				.withClickEvent(new ClickEvent.RunCommand("/board set " + k.id()))
-				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to show this board in your sidebar"))));
+			MutableComponent row = Component.literal(k.title()).withStyle(k.color());
 			row.append(Component.literal(": ").withStyle(ChatFormatting.GRAY));
 			if (best == null) {
 				row.append(Component.literal("nobody yet").withStyle(ChatFormatting.DARK_GRAY));
@@ -53,7 +49,7 @@ public final class RecordsCommand {
 			}
 			c.getSource().sendSystemMessage(row);
 		}
-		c.getSource().sendSystemMessage(Component.literal("Counted since Basecamp was installed (longest life also before). Click a record to show it in your sidebar.")
+		c.getSource().sendSystemMessage(Component.literal("Counted since Basecamp was installed (longest life also before).")
 			.withStyle(ChatFormatting.DARK_GRAY));
 		c.getSource().sendSystemMessage(Ui.footer(Ui.Theme.STATS));
 		return 1;

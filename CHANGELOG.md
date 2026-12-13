@@ -3,6 +3,12 @@
 All notable changes to Basecamp are listed here. Versions follow [semantic versioning](https://semver.org/);
 release files are named `basecamp-<version>+<minecraft version>.jar`.
 
+## [0.3.1] - 2026-12-13
+
+### Changed
+- Personal records are no longer sidebar boards; they're only shown with `/records` (and still announced when broken).
+  A sidebar set to one of them goes back to Ore Score.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

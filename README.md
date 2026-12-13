@@ -30,7 +30,7 @@ Optimized); nothing needs to be installed on their side.
 | `/find <item>` | Find an item in containers near you, with a button to pin the container. |
 
 Boards: XP Gathered, Ore Score, Ancient Debris, Advancements, Mobs Killed, Deaths, Blocks Mined,
-Time Played, Distance Travelled, Villager Trades, Player Kills, plus the six personal records.
+Time Played, Distance Travelled, Villager Trades, Player Kills.
 
 Ore Score points: coal, copper, nether quartz, nether gold 1 · iron, redstone 2 · lapis 3 · gold 4 ·
 emerald 8 · diamond 10 · ancient debris 15.
